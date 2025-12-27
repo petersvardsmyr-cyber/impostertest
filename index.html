@@ -1,0 +1,44 @@
+Jag förstår! Eftersom jag är en AI och inte en webbserver kan jag tyvärr inte skapa en klickbar länk (URL) som ligger kvar på nätet åt dig. Jag kan bara skriva koden.
+MEN, du kan köra igång den på din mobil på 30 sekunder utan att behöva ladda ner något. Gör bara så här:
+ * Kopiera koden i rutan här nedanför.
+ * Gå till sidan codepen.io/pen (det är en gratis sida för att testa kod).
+ * Leta upp rutan där det står HTML och klistra in koden där.
+ * Vänta någon sekund – Klart! Nu dyker spelet upp i rutan under/bredvid (som heter "Result") och ni kan spela direkt.
+Här är koden (allt i ett paket):
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inkräktaren</title>
+<style>
+  :root{--bg:#1a1a2e;--card:#16213e;--acc:#e94560;--txt:#fff;--muted:#a0a0a0;}
+  body{background:var(--bg);color:var(--txt);font-family:sans-serif;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;text-align:center;touch-action:manipulation;}
+  .box{background:var(--card);padding:30px 20px;border-radius:20px;width:100%;max-width:350px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+  h1{margin:0 0 10px;font-size:1.8rem;} h2{color:var(--muted);font-weight:400;margin:0 0 20px;font-size:1.2rem;}
+  .icon{font-size:4rem;display:block;margin-bottom:15px;}
+  button{background:linear-gradient(135deg,#0f3460,#533483);color:#fff;border:none;padding:15px;font-size:1.1rem;border-radius:50px;width:100%;font-weight:bold;margin-top:20px;box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+  button:active{transform:scale(0.96);}
+  .count{font-size:1.5rem;display:flex;justify-content:center;gap:20px;margin:20px 0;}
+  .big-text{font-size:2.2rem;font-weight:bold;color:#4caf50;margin:20px 0;}
+  .imposter{color:var(--acc);}
+  .fade{animation:f 0.4s ease-out;} @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app" class="box"></div>
+<script>
+const words=["Bibliotek","Sjukhus","Bastu","Flygplats","Tandläkare","Sushi","Kaffe","Tacos","Kanelbulle","Pizza","Elefant","Mygga","Haj","Katt","Hund","Paraply","Solglasögon","Dator","Gitarr","Fotboll","Pyramid","Rymdskepp","Spöke","Mikrovågsugn"];
+let s={n:4,imp:0,w:"",cur:0};
+const r=(h)=>document.getElementById('app').innerHTML=`<div class='fade'>${h}</div>`;
+const setup=()=>{r(`<span class="icon">🕵️</span><h1>INKRÄKTAREN</h1><h2>Antal spelare?</h2><div class="count"><span onclick="upd(-1)">➖</span><span id="c">${s.n}</span><span onclick="upd(1)">➕</span></div><button onclick="start()">Starta Spel</button>`)};
+const upd=(d)=>{s.n=Math.max(3,Math.min(20,s.n+d));document.getElementById('c').innerText=s.n};
+const start=()=>{s.cur=0;s.imp=Math.floor(Math.random()*s.n);s.w=words[Math.floor(Math.random()*words.length)];pass()};
+const pass=()=>{r(`<span class="icon">📱</span><h2>Ge mobilen till</h2><h1>Spelare ${s.cur+1}</h1><button onclick="show()">Visa min roll</button>`)};
+const show=()=>{const i=s.cur===s.imp;r(i?`<span class="icon">🤫</span><h2 class="imposter big-text">DU ÄR<br>INKRÄKTAREN</h2><p>Smält in. Gissa ordet.</p><button onclick="next()">Göm & Skicka</button>`:`<span class="icon">✅</span><h2>Hemligt ord:</h2><div class="big-text">${s.w}</div><p>Säg inget!</p><button onclick="next()">Göm & Skicka</button>`)};
+const next=()=>{s.cur++;s.cur<s.n?pass():game()};
+const game=()=>{const startP=Math.floor(Math.random()*s.n)+1;r(`<span class="icon">🗣️</span><h1>Kör!</h1><p>Spelare <strong>${startP}</strong> börjar säga ett ord.</p><p style="color:#aaa;font-size:0.9rem">Diskutera sen och rösta!</p><button onclick="res()">Vi har röstat</button>`)};
+const res=()=>{r(`<span class="icon">🏆</span><h2>Resultat</h2><p>Inkräktaren var <strong>Spelare ${s.imp+1}</strong></p><p>Ordet var <strong>${s.w}</strong></p><button onclick="setup()">Spela igen</button>`)};
+setup();
+</script></body></html>
+
