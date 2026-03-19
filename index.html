@@ -5,32 +5,273 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Inkräktaren</title>
 <style>
-  :root{--bg:#1a1a2e;--card:#16213e;--acc:#e94560;--txt:#fff;--muted:#a0a0a0;}
-  body{background:var(--bg);color:var(--txt);font-family:sans-serif;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;text-align:center;touch-action:manipulation;}
-  .box{background:var(--card);padding:30px 20px;border-radius:20px;width:100%;max-width:350px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
-  h1{margin:0 0 10px;font-size:1.8rem;} h2{color:var(--muted);font-weight:400;margin:0 0 20px;font-size:1.2rem;}
-  .icon{font-size:4rem;display:block;margin-bottom:15px;}
-  button{background:linear-gradient(135deg,#0f3460,#533483);color:#fff;border:none;padding:15px;font-size:1.1rem;border-radius:50px;width:100%;font-weight:bold;margin-top:20px;box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+  :root{--bg:#1a1a2e;--card:#16213e;--acc:#e94560;--txt:#fff;--muted:#a0a0a0;--gold:#ffc107;--cyan:#4dd0e1;}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;text-align:center;touch-action:manipulation;}
+  .box{background:var(--card);padding:30px 20px;border-radius:20px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+  h1{margin:0 0 10px;font-size:1.75rem;line-height:1.2;}
+  h2{color:var(--muted);font-weight:400;margin:0 0 16px;font-size:1.05rem;line-height:1.35;}
+  .icon{font-size:3.5rem;display:block;margin-bottom:12px;}
+  button{background:linear-gradient(135deg,#0f3460,#533483);color:#fff;border:none;padding:14px;font-size:1.05rem;border-radius:50px;width:100%;font-weight:bold;margin-top:16px;box-shadow:0 4px 15px rgba(0,0,0,0.3);cursor:pointer;}
   button:active{transform:scale(0.96);}
-  .count{font-size:1.5rem;display:flex;justify-content:center;gap:20px;margin:20px 0;}
-  .big-text{font-size:2.2rem;font-weight:bold;color:#4caf50;margin:20px 0;}
+  button.secondary{background:linear-gradient(135deg,#37474f,#546e7a);margin-top:10px;}
+  .count{font-size:1.45rem;display:flex;justify-content:center;align-items:center;gap:22px;margin:18px 0;}
+  .count span.tap{cursor:pointer;user-select:none;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.08);}
+  .big-text{font-size:1.85rem;font-weight:bold;color:#81c784;margin:16px 0;line-height:1.25;}
   .imposter{color:var(--acc);}
+  .role-joker{color:var(--gold);}
+  .role-clock{color:var(--cyan);}
   .fade{animation:f 0.4s ease-out;} @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .hint{background:rgba(0,0,0,0.25);border-left:4px solid var(--gold);padding:12px 14px;border-radius:0 12px 12px 0;text-align:left;font-size:0.92rem;margin:14px 0;color:#e8e8e8;line-height:1.45;}
+  .hint strong{color:var(--gold);}
+  .lobby-field{text-align:left;margin:14px 0;}
+  .lobby-field label{display:block;color:var(--muted);font-size:0.85rem;margin-bottom:6px;}
+  select{width:100%;padding:12px;border-radius:12px;border:none;background:#0f3460;color:#fff;font-size:1rem;}
+  .toggle-row{display:flex;align-items:flex-start;gap:12px;margin:12px 0;text-align:left;cursor:pointer;}
+  .toggle-row input{margin-top:4px;accent-color:var(--acc);flex-shrink:0;}
+  .toggle-row span{font-size:0.95rem;line-height:1.4;}
+  .err{color:#ff8a80;font-size:0.88rem;margin-top:10px;text-align:left;}
+  .phase-tag{display:inline-block;background:rgba(233,69,96,0.2);color:#ff8a80;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;margin-bottom:10px;letter-spacing:0.04em;}
+  ul.debrief{text-align:left;padding-left:1.1rem;margin:12px 0 0;font-size:0.92rem;line-height:1.55;color:#ddd;}
 </style>
 </head>
 <body>
 <div id="app" class="box"></div>
 <script>
-const words=["Bibliotek","Sjukhus","Bastu","Flygplats","Tandläkare","Sushi","Kaffe","Tacos","Kanelbulle","Pizza","Elefant","Mygga","Haj","Katt","Hund","Paraply","Solglasögon","Dator","Gitarr","Fotboll","Pyramid","Rymdskepp","Spöke","Mikrovågsugn"];
-let s={n:4,imp:0,w:"",cur:0};
-const r=(h)=>document.getElementById('app').innerHTML=`<div class='fade'>${h}</div>`;
-const setup=()=>{r(`<span class="icon">🕵️</span><h1>INKRÄKTAREN</h1><h2>Antal spelare?</h2><div class="count"><span onclick="upd(-1)">➖</span><span id="c">${s.n}</span><span onclick="upd(1)">➕</span></div><button onclick="start()">Starta Spel</button>`)};
-const upd=(d)=>{s.n=Math.max(3,Math.min(20,s.n+d));document.getElementById('c').innerText=s.n};
-const start=()=>{s.cur=0;s.imp=Math.floor(Math.random()*s.n);s.w=words[Math.floor(Math.random()*words.length)];pass()};
-const pass=()=>{r(`<span class="icon">📱</span><h2>Ge mobilen till</h2><h1>Spelare ${s.cur+1}</h1><button onclick="show()">Visa min roll</button>`)};
-const show=()=>{const i=s.cur===s.imp;r(i?`<span class="icon">🤫</span><h2 class="imposter big-text">DU ÄR<br>INKRÄKTAREN</h2><p>Smält in. Gissa ordet.</p><button onclick="next()">Göm & Skicka</button>`:`<span class="icon">✅</span><h2>Hemligt ord:</h2><div class="big-text">${s.w}</div><p>Säg inget!</p><button onclick="next()">Göm & Skicka</button>`)};
-const next=()=>{s.cur++;s.cur<s.n?pass():game()};
-const game=()=>{const startP=Math.floor(Math.random()*s.n)+1;r(`<span class="icon">🗣️</span><h1>Kör!</h1><p>Spelare <strong>${startP}</strong> börjar säga ett ord.</p><p style="color:#aaa;font-size:0.9rem">Diskutera sen och rösta!</p><button onclick="res()">Vi har röstat</button>`)};
-const res=()=>{r(`<span class="icon">🏆</span><h2>Resultat</h2><p>Inkräktaren var <strong>Spelare ${s.imp+1}</strong></p><p>Ordet var <strong>${s.w}</strong></p><button onclick="setup()">Spela igen</button>`)};
-setup();
-</script></body></html>
+const THEMES={
+  allmant:{
+    label:'Allmänt',
+    words:['Bibliotek','Sjukhus','Bastu','Flygplats','Tandläkare','Sushi','Kaffe','Tacos','Kanelbulle','Pizza','Elefant','Mygga','Haj','Katt','Hund','Paraply','Solglasögon','Dator','Gitarr','Fotboll','Pyramid','Rymdskepp','Spöke','Mikrovågsugn']
+  },
+  internet:{
+    label:'Internet & memes',
+    words:['Rizz','Yeet','Cap','Main character','Cringe','Glow up','Stan','Ratio','FYP','Skibidi','NPC','Slay','Touch grass','Parasocial','Algorithm','Clip','Lore','Canon','Ship','Vibe check']
+  },
+  skola:{
+    label:'Skola & plugget',
+    words:['Nationella','Plugga','Lunchkö','Schema','Korridoren','Lärarrummet','Grupparbete','Uppsats','Sovit','Morgonmöte','Studiebidrag','Kompisar','Övningsprov','Katedralen','Gympasal','Skåp','Kö till kaffe','Provångest','Sommarlov','Studenten']
+  }
+};
+
+const ROLE_LABEL={
+  imposter:'Inkräktare',
+  ordinary:'Vanlig',
+  double:'Dubbelagent',
+  joker:'Joker',
+  clock:'Klocka'
+};
+
+let s={
+  n:5,
+  theme:'allmant',
+  useDouble:true,
+  useJoker:true,
+  useClock:true,
+  imp:0,
+  w:'',
+  jokerWord:'',
+  clearedIdx:0,
+  cur:0,
+  assignment:[],
+  quickStarter:1,
+  hotSeat:1
+};
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function pickWord(themeKey){
+  const list=THEMES[themeKey].words;
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+function pickJokerWord(real,themeKey){
+  const list=THEMES[themeKey].words.filter(w=>w!==real);
+  if(!list.length)return real;
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+function specialCount(){
+  return(s.useDouble?1:0)+(s.useJoker?1:0)+(s.useClock?1:0);
+}
+
+function minPlayersForRoles(){
+  return 1+specialCount();
+}
+
+function render(html){
+  document.getElementById('app').innerHTML=`<div class="fade">${html}</div>`;
+}
+
+function lobbyErr(){
+  const need=minPlayersForRoles();
+  if(s.n<need)return`Minst ${need} spelare krävs med nuvarande specialroller (1 inkräktare + ${specialCount()} special).`;
+  if(s.n<3)return'Minst 3 spelare.';
+  return'';
+}
+
+function lobby(){
+  const err=lobbyErr();
+  render(`
+    <span class="icon">🎮</span>
+    <h1>LOBBY</h1>
+    <h2>Inkräktaren — ställ in omgången</h2>
+    <div class="lobby-field">
+      <label>Antal spelare</label>
+      <div class="count">
+        <span class="tap" onclick="lobbyUpdN(-1)">➖</span>
+        <span id="lc">${s.n}</span>
+        <span class="tap" onclick="lobbyUpdN(1)">➕</span>
+      </div>
+    </div>
+    <div class="lobby-field">
+      <label>Ord &amp; tema</label>
+      <select id="themeSel" onchange="s.theme=this.value">
+        ${Object.keys(THEMES).map(k=>`<option value="${k}" ${s.theme===k?'selected':''}>${THEMES[k].label}</option>`).join('')}
+      </select>
+    </div>
+    <p style="color:#888;font-size:0.82rem;margin:10px 0 6px;text-align:left">Specialroller (olika spelare)</p>
+    <label class="toggle-row"><input type="checkbox" ${s.useDouble?'checked':''} onchange="s.useDouble=this.checked;lobby()"><span><strong>Dubbelagent</strong> — har rätt ord men ska rösta fel minst en gång (lura gruppen).</span></label>
+    <label class="toggle-row"><input type="checkbox" ${s.useJoker?'checked':''} onchange="s.useJoker=this.checked;lobby()"><span><strong>Joker</strong> — får ett annat “nästan”-ord och ska låtsas vara vanlig.</span></label>
+    <label class="toggle-row"><input type="checkbox" ${s.useClock?'checked':''} onchange="s.useClock=this.checked;lobby()"><span><strong>Klocka</strong> — får veta att en utvald spelare inte är inkräktaren.</span></label>
+    ${err?`<p class="err">${err}</p>`:''}
+    <button type="button" onclick="startGame()" ${err?'disabled style="opacity:0.45"':''}>Starta spel</button>
+  `);
+}
+
+function lobbyUpdN(d){
+  s.n=Math.max(3,Math.min(20,s.n+d));
+  lobby();
+}
+
+function assignRoles(){
+  const n=s.n;
+  const specials=[];
+  if(s.useDouble)specials.push('double');
+  if(s.useJoker)specials.push('joker');
+  if(s.useClock)specials.push('clock');
+  if(specials.length>n-1)return false;
+
+  s.imp=Math.floor(Math.random()*n);
+  const pool=[];
+  for(let i=0;i<n;i++)if(i!==s.imp)pool.push(i);
+  shuffle(pool);
+
+  s.assignment=new Array(n).fill('ordinary');
+  s.assignment[s.imp]='imposter';
+  specials.forEach((role,idx)=>{s.assignment[pool[idx]]=role;});
+
+  s.w=pickWord(s.theme);
+  s.jokerWord=pickJokerWord(s.w,s.theme);
+
+  const innocents=[];
+  for(let i=0;i<n;i++)if(s.assignment[i]!=='imposter')innocents.push(i);
+  const clockIdx=s.assignment.indexOf('clock');
+  const clearedPool=innocents.filter(i=>i!==clockIdx);
+  s.clearedIdx=clearedPool.length?clearedPool[Math.floor(Math.random()*clearedPool.length)]:innocents[0];
+
+  s.quickStarter=Math.floor(Math.random()*n)+1;
+  s.hotSeat=Math.floor(Math.random()*n)+1;
+  return true;
+}
+
+function startGame(){
+  if(lobbyErr()){lobby();return;}
+  if(!assignRoles()){lobby();return;}
+  s.cur=0;
+  passPhone();
+}
+
+function passPhone(){
+  render(`
+    <span class="icon">📱</span>
+    <h2>Ge mobilen till</h2>
+    <h1>Spelare ${s.cur+1}</h1>
+    <p style="color:#aaa;font-size:0.88rem">Tryck bara om det är din tur.</p>
+    <button type="button" onclick="showRole()">Visa min roll</button>
+  `);
+}
+
+function showRole(){
+  const role=s.assignment[s.cur];
+  let body='';
+  if(role==='imposter'){
+    body=`<span class="icon">🤫</span><h2 class="imposter big-text">DU ÄR<br>INKRÄKTAREN</h2><p>Du får inte se ordet. Smält in och lista ut det.</p>`;
+  }else if(role==='ordinary'){
+    body=`<span class="icon">✅</span><h2>Hemligt ord</h2><div class="big-text">${s.w}</div><p>Du är <strong>vanlig</strong>. Säg inget som avslöjar ordet.</p>`;
+  }else if(role==='double'){
+    body=`<span class="icon">🎭</span><h2>Dubbelagent</h2><div class="big-text">${s.w}</div><div class="hint"><strong>Uppdrag:</strong> Du har rätt ord, men du måste <em>rösta fel minst en gång</em> (inte på inkräktaren) om ni röstar flera gånger — utan att bli avslöjad.</div>`;
+  }else if(role==='joker'){
+    body=`<span class="icon">🃏</span><h2 class="role-joker">Du är JOKERN</h2><div class="big-text">${s.jokerWord}</div><div class="hint"><strong>Psyk!</strong> Det här är inte gruppens riktiga ord. Låtsas att du är helt normal och följ med diskussionen.</div>`;
+  }else if(role==='clock'){
+    body=`<span class="icon">🕐</span><h2 class="role-clock">Klocka</h2><p style="font-size:1.15rem;margin:12px 0">Du vet med säkerhet att <strong>spelare ${s.clearedIdx+1}</strong> <span class="imposter">inte</span> är inkräktaren.</p><div class="hint">Avslöja inte hur du vet. Använd det för att läsa av gruppen.</div>`;
+  }
+  body+=`<button type="button" onclick="afterRole()">Göm &amp; skicka vidare</button>`;
+  render(body);
+}
+
+function afterRole(){
+  s.cur++;
+  if(s.cur<s.n)passPhone();
+  else phaseQuick();
+}
+
+function phaseQuick(){
+  render(`
+    <span class="phase-tag">FAS 1</span>
+    <span class="icon">⚡</span>
+    <h1>Snabbledtråd</h1>
+    <h2>En sak i taget — max typ 2 sekunder per person. Ingen förklaring, bara kör.</h2>
+    <p><strong>Spelare ${s.quickStarter}</strong> börjar och säger <strong>ett enda</strong> ledord kopplat till det hemliga ordet. Sedan nästa i valfri ordning tills alla sagt ett ord.</p>
+    <button type="button" onclick="phaseHot()">Klart — nästa fas</button>
+  `);
+}
+
+function phaseHot(){
+  render(`
+    <span class="phase-tag">FAS 2</span>
+    <span class="icon">🔥</span>
+    <h1>Hot seat</h1>
+    <h2>Gruppen ställer frågor — bara ja eller nej.</h2>
+    <p><strong>Spelare ${s.hotSeat}</strong> sätter sig i “hot seat”. Övriga får ställa upp till <strong>tre</strong> ja/nej-frågor totalt (gruppen bestämmer). Personen i stolen måste svara ärligt — men kan svara kort.</p>
+    <button type="button" onclick="phaseDiscuss()">Nästa: fri diskussion</button>
+  `);
+}
+
+function phaseDiscuss(){
+  const startP=Math.floor(Math.random()*s.n)+1;
+  render(`
+    <span class="icon">🗣️</span>
+    <h1>Kör!</h1>
+    <p>Öppen diskussion. <strong>Spelare ${startP}</strong> kan gärna inleda med ett andra ledord eller en känsla kring ordet.</p>
+    <p style="color:#aaa;font-size:0.88rem">När ni är redo: rösta ut vem ni tror är inkräktaren (eller kör flera omröstningar om ni vill).</p>
+    <button type="button" onclick="resultScreen()">Vi har röstat</button>
+  `);
+}
+
+function resultScreen(){
+  const lines=[];
+  for(let i=0;i<s.n;i++){
+    lines.push(`Spelare ${i+1}: <strong>${ROLE_LABEL[s.assignment[i]]}</strong>`);
+  }
+  const specialsOn=specialCount()>0;
+  const jokerInGame=s.useJoker;
+  render(`
+    <span class="icon">🏆</span>
+    <h2>Resultat &amp; avslöjande</h2>
+    <p>Inkräktaren var <strong class="imposter">spelare ${s.imp+1}</strong>.</p>
+    <p>Det riktiga ordet var <strong>${s.w}</strong>${jokerInGame?`. <span class="role-joker">Jokerns</span> ord var <strong>${s.jokerWord}</strong>.`:''}</p>
+    ${specialsOn?`<h2 style="margin-top:18px;font-size:1rem;color:var(--muted)">Alla roller</h2><ul class="debrief">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
+    <button type="button" onclick="lobby()">Tillbaka till lobby</button>
+    <button type="button" class="secondary" onclick="startGame()">Samma inställningar — ny omgång</button>
+  `);
+}
+
+lobby();
+</script>
+</body>
+</html>
